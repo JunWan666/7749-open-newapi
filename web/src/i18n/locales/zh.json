@@ -5603,6 +5603,12 @@
     "The avatar is replaced in the draft only — click Save so the users see it.": "头像先只改在草稿里，点保存后用户端弹窗才会更新。",
     "Use this contact for the next avatar upload": "把下一次上传的头像给这位联系人",
     "Avatar can be a URL, or upload the image on the right and pick the contact it belongs to.": "头像可以直接填图片地址，也可以在右侧上传后选择归给哪位联系人。",
-    "Filter by username, name, email or remark...": "按用户名、姓名、邮箱或备注筛选..."
+    "Filter by username, name, email or remark...": "按用户名、姓名、邮箱或备注筛选...",
+    "Hidden from users": "对用户隐藏",
+    "Show this contact": "显示这位联系人",
+    "Hide this contact": "隐藏这位联系人",
+    "{{count}} contact(s) hidden from users": "已隐藏 {{count}} 位联系人（用户看不到）",
+    "Edits apply to the banner and dialog right after saving.": "保存后立即生效",
+    "Hidden contacts stay in the config but are not shown to users. Avatar can be a URL or uploaded on the right.": "隐藏的联系人保留配置，但用户端弹窗里不显示；头像可以直接填地址，或在右侧上传。"
   }
 }

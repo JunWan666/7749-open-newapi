@@ -105,7 +105,7 @@ export function ContactAvatarUploader(props: ContactAvatarUploaderProps) {
   }, [handleFile])
 
   return (
-    <div className='bg-card flex flex-col gap-3 rounded-xl border p-4 shadow-sm'>
+    <div className='bg-card flex flex-col gap-2.5 rounded-xl border p-3 shadow-sm'>
       <span className='text-sm font-semibold'>{t('Contact avatars')}</span>
 
       <div className='flex items-center gap-2'>
@@ -195,7 +195,7 @@ export function ContactAvatarUploader(props: ContactAvatarUploaderProps) {
           }
         }}
         className={cn(
-          'flex flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed px-3 py-6 text-center transition-colors',
+          'flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-3 py-3.5 text-center transition-colors',
           !target && 'cursor-not-allowed opacity-60',
           dragOver
             ? 'border-primary bg-primary/5'
@@ -203,11 +203,11 @@ export function ContactAvatarUploader(props: ContactAvatarUploaderProps) {
         )}
       >
         {busy ? (
-          <Loader2 className='text-muted-foreground size-6 animate-spin' />
+          <Loader2 className='text-muted-foreground size-5 animate-spin' />
         ) : (
           <ImagePlus
             className={cn(
-              'size-6',
+              'size-5',
               dragOver ? 'text-primary' : 'text-muted-foreground'
             )}
           />

@@ -50,6 +50,7 @@ type NoticeContact = {
   name: string
   role: string
   avatar: string
+  hidden?: boolean
 }
 
 type NoticeConfig = {
@@ -97,7 +98,8 @@ export function AccountStatusBanner() {
 
   const isPending = status === STATUS_PENDING
   const block = isPending ? config?.pending : config?.restricted
-  const contacts = config?.contacts ?? []
+  // 管理员在后台隐藏的联系人对用户不可见（配置仍保留）
+  const contacts = (config?.contacts ?? []).filter((contact) => !contact.hidden)
 
   const barClass = isPending
     ? 'border-amber-500 bg-amber-400 text-amber-950 dark:border-amber-600 dark:bg-amber-500'

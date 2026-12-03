@@ -29,6 +29,9 @@ type NoticeContact struct {
 	Name   string `json:"name"`
 	Role   string `json:"role"`
 	Avatar string `json:"avatar"`
+	// Hidden keeps the contact's config (name/role/avatar) but hides it from the
+	// dialog shown to users — handy when an admin is temporarily unavailable.
+	Hidden bool `json:"hidden"`
 }
 
 // NoticeConfig drives the account-status banner dialog; editable from the admin console.
@@ -102,8 +105,17 @@ func loadNoticeConfig() NoticeConfig {
 }
 
 // GetNoticeConfigPublic returns the notice config for the banner (no auth).
+// Contacts the admin hid are stripped here so users never even receive them.
 func GetNoticeConfigPublic(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"success": true, "data": loadNoticeConfig()})
+	cfg := loadNoticeConfig()
+	visible := make([]NoticeContact, 0, len(cfg.Contacts))
+	for _, contact := range cfg.Contacts {
+		if !contact.Hidden {
+			visible = append(visible, contact)
+		}
+	}
+	cfg.Contacts = visible
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": cfg})
 }
 
 // GetNoticeConfigAdmin returns the notice config for editing.

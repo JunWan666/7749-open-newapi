@@ -36,9 +36,14 @@ type NoticePreviewProps = {
 export function NoticePreview(props: NoticePreviewProps) {
   const { t } = useTranslation()
   const block = props.block
+  // 预览只呈现用户真正看到的内容：隐藏的联系人不显示，只提示个数
+  const visibleContacts = props.contacts
+    .map((contact, index) => ({ contact, index }))
+    .filter((item) => !item.contact.hidden)
+  const hiddenCount = props.contacts.length - visibleContacts.length
 
   return (
-    <div className='bg-card flex flex-col gap-3 rounded-xl border p-4 shadow-sm'>
+    <div className='bg-card flex flex-col gap-2 rounded-xl border p-3 shadow-sm'>
       <div className='flex flex-wrap items-center justify-between gap-1'>
         <span className='text-sm font-semibold'>{t('Dialog preview')}</span>
         <span className='text-muted-foreground text-[11px]'>
@@ -46,7 +51,7 @@ export function NoticePreview(props: NoticePreviewProps) {
         </span>
       </div>
 
-      <div className='bg-background flex flex-col gap-3 rounded-lg border p-3'>
+      <div className='bg-background flex flex-col gap-2 rounded-lg border p-2.5'>
         <div className='text-sm font-semibold'>
           {block.title || t('Account restricted')}
         </div>
@@ -61,7 +66,7 @@ export function NoticePreview(props: NoticePreviewProps) {
           <img
             src='/api/group-qrcode'
             alt={t('WeChat Group QR Code')}
-            className='size-24 rounded-md border bg-white object-contain p-1'
+            className='size-20 rounded-md border bg-white object-contain p-1'
             onError={(event) => {
               event.currentTarget.style.visibility = 'hidden'
             }}
@@ -71,20 +76,23 @@ export function NoticePreview(props: NoticePreviewProps) {
           </span>
         </div>
 
-        <div className='bg-muted flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5'>
+        <div className='bg-muted flex items-center justify-between gap-2 rounded-md px-2 py-1'>
           <span className='text-muted-foreground text-[10px]'>
             {t('Your username')}
           </span>
           <span className='font-mono text-[11px] font-medium'>your-name</span>
         </div>
 
-        {props.contacts.length > 0 && (
+        {visibleContacts.length > 0 && (
           <div className='flex flex-col gap-1.5'>
             <span className='text-[11px] font-medium'>
               {t('Contact these people in the group')}
             </span>
             <div className='grid grid-cols-2 gap-1.5'>
               {props.contacts.map((contact, index) => {
+                if (contact.hidden) {
+                  return null
+                }
                 const selected = index === props.selectedIndex
                 return (
                   <button
@@ -128,12 +136,18 @@ export function NoticePreview(props: NoticePreviewProps) {
           </div>
         )}
 
+        {hiddenCount > 0 && (
+          <p className='text-muted-foreground text-[10px]'>
+            {t('{{count}} contact(s) hidden from users', { count: hiddenCount })}
+          </p>
+        )}
+
         {block.steps.length > 0 && (
           <div className='flex flex-col gap-1'>
             <span className='text-[11px] font-medium'>
               {t('How to get approved')}
             </span>
-            <ol className='text-muted-foreground flex list-decimal flex-col gap-1 pl-4 text-[11px] leading-relaxed'>
+            <ol className='text-muted-foreground flex list-decimal flex-col gap-0.5 pl-4 text-[10px] leading-snug'>
               {block.steps.map((step) => (
                 <li key={step}>{step}</li>
               ))}

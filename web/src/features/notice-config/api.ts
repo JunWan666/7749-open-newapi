@@ -30,6 +30,8 @@ export type NoticeContact = {
   name: string
   role: string
   avatar: string
+  /** 仅管理端使用：用户端弹窗里不显示这位联系人（配置保留） */
+  hidden?: boolean
 }
 
 export type NoticeConfigData = {

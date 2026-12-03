@@ -5603,6 +5603,12 @@
     "The avatar is replaced in the draft only — click Save so the users see it.": "The avatar is replaced in the draft only — click Save so the users see it.",
     "Use this contact for the next avatar upload": "Use this contact for the next avatar upload",
     "Avatar can be a URL, or upload the image on the right and pick the contact it belongs to.": "Avatar can be a URL, or upload the image on the right and pick the contact it belongs to.",
-    "Filter by username, name, email or remark...": "Filter by username, name, email or remark..."
+    "Filter by username, name, email or remark...": "Filter by username, name, email or remark...",
+    "Hidden from users": "Hidden from users",
+    "Show this contact": "Show this contact",
+    "Hide this contact": "Hide this contact",
+    "{{count}} contact(s) hidden from users": "{{count}} contact(s) hidden from users",
+    "Edits apply to the banner and dialog right after saving.": "Edits apply to the banner and dialog right after saving.",
+    "Hidden contacts stay in the config but are not shown to users. Avatar can be a URL or uploaded on the right.": "Hidden contacts stay in the config but are not shown to users. Avatar can be a URL or uploaded on the right."
   }
 }
