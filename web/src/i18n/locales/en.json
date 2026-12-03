@@ -5588,6 +5588,21 @@
     "Zero retention": "Zero retention",
     "Zhipu": "Zhipu",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Dialog preview": "Dialog preview",
+    "Click a contact to target it": "Click a contact to target it",
+    "Contact avatars": "Contact avatars",
+    "Apply to": "Apply to",
+    "No contacts yet": "No contacts yet",
+    "Contact": "Contact",
+    "Avatar upload area": "Avatar upload area",
+    "Add a contact first, then upload its avatar": "Add a contact first, then upload its avatar",
+    "Please choose an image file": "Please choose an image file",
+    "Avatar replaced for {{name}}. Remember to save.": "Avatar replaced for {{name}}. Remember to save.",
+    "this contact": "this contact",
+    "The avatar is replaced in the draft only — click Save so the users see it.": "The avatar is replaced in the draft only — click Save so the users see it.",
+    "Use this contact for the next avatar upload": "Use this contact for the next avatar upload",
+    "Avatar can be a URL, or upload the image on the right and pick the contact it belongs to.": "Avatar can be a URL, or upload the image on the right and pick the contact it belongs to.",
+    "Filter by username, name, email or remark...": "Filter by username, name, email or remark..."
   }
 }

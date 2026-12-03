@@ -207,6 +207,7 @@ func SetApiRouter(router *gin.Engine) {
 		{
 			noticeConfigRoute.GET("", controller.GetNoticeConfigAdmin)
 			noticeConfigRoute.PUT("", controller.UpdateNoticeConfig)
+			noticeConfigRoute.POST("/avatar", controller.UploadContactAvatar)
 		}
 
 		// 单用户每日调用限额：管理员可编辑

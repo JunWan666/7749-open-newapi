@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Save, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -29,26 +29,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 import { getNoticeConfig, saveNoticeConfig } from './api'
-
-type NoticeBlock = {
-  title: string
-  description: string
-  steps: string[]
-  footer: string
-  note: string
-}
-
-type NoticeContact = {
-  name: string
-  role: string
-  avatar: string
-}
-
-type NoticeConfig = {
-  pending: NoticeBlock
-  restricted: NoticeBlock
-  contacts: NoticeContact[]
-}
+import type { NoticeBlock, NoticeConfigData, NoticeContact } from './api'
+import { ContactAvatarUploader } from './components/contact-avatar-uploader'
+import { NoticePreview } from './components/notice-preview'
 
 function emptyBlock(): NoticeBlock {
   return { title: '', description: '', steps: [], footer: '', note: '' }
@@ -57,9 +40,11 @@ function emptyBlock(): NoticeBlock {
 /** 账号受限 / 待审核 提示文案编辑（管理员） */
 export function NoticeConfigPage() {
   const { t } = useTranslation()
-  const [draft, setDraft] = useState<NoticeConfig | null>(null)
+  const queryClient = useQueryClient()
+  const [draft, setDraft] = useState<NoticeConfigData | null>(null)
   const [saving, setSaving] = useState(false)
   const [tab, setTab] = useState<'pending' | 'restricted'>('restricted')
+  const [targetIndex, setTargetIndex] = useState(0)
 
   const { data, isLoading } = useQuery({
     queryKey: ['notice-config-admin'],
@@ -67,7 +52,13 @@ export function NoticeConfigPage() {
     staleTime: 0,
   })
 
-  const config: NoticeConfig | null = draft ?? data?.data ?? null
+  const config: NoticeConfigData | null = draft ?? data?.data ?? null
+  const contacts = config?.contacts ?? []
+  // 联系人被删掉后索引可能越界，渲染前收敛到合法范围
+  const safeTargetIndex = Math.min(
+    Math.max(targetIndex, 0),
+    Math.max(contacts.length - 1, 0)
+  )
 
   function patchBlock(key: 'pending' | 'restricted', patch: Partial<NoticeBlock>) {
     if (!config) {
@@ -107,6 +98,15 @@ export function NoticeConfigPage() {
       ...config,
       contacts: config.contacts.filter((_, i) => i !== index),
     })
+    setTargetIndex((prev) => {
+      if (prev > index) {
+        return prev - 1
+      }
+      if (prev === index) {
+        return Math.max(index - 1, 0)
+      }
+      return prev
+    })
   }
 
   async function handleSave() {
@@ -118,6 +118,10 @@ export function NoticeConfigPage() {
       const res = await saveNoticeConfig(config)
       if (res?.success) {
         toast.success(t('Saved'))
+        await queryClient.invalidateQueries({
+          queryKey: ['notice-config-admin'],
+        })
+        await queryClient.invalidateQueries({ queryKey: ['notice-config'] })
         setDraft(null)
       } else {
         toast.error(res?.message || t('Save failed'))
@@ -210,111 +214,146 @@ export function NoticeConfigPage() {
         </Button>
       </SectionPageLayout.Actions>
       <SectionPageLayout.Content>
-        <div className='flex max-w-3xl flex-col gap-5'>
-          <p className='text-muted-foreground text-sm'>
-            {t(
-              'This copy drives the banner and dialog shown to pending-review and restricted accounts. Changes take effect immediately after saving.'
-            )}
-          </p>
+        <div className='grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]'>
+          <div className='flex min-w-0 flex-col gap-5'>
+            <p className='text-muted-foreground text-sm'>
+              {t(
+                'This copy drives the banner and dialog shown to pending-review and restricted accounts. Changes take effect immediately after saving.'
+              )}
+            </p>
 
-          {isLoading ? (
-            <Skeleton className='h-96 w-full rounded-xl' />
-          ) : (
-            <>
-              <Tabs
-                value={tab}
-                onValueChange={(value) =>
-                  setTab(value as 'pending' | 'restricted')
-                }
-              >
-                <TabsList className='grid w-full max-w-xs grid-cols-2'>
-                  <TabsTrigger value='restricted'>
-                    {t('Account restricted')}
-                  </TabsTrigger>
-                  <TabsTrigger value='pending'>{t('Pending review')}</TabsTrigger>
-                </TabsList>
-                <TabsContent value='restricted' className='mt-4'>
-                  {blockForm('restricted')}
-                </TabsContent>
-                <TabsContent value='pending' className='mt-4'>
-                  {blockForm('pending')}
-                </TabsContent>
-              </Tabs>
+            {isLoading ? (
+              <Skeleton className='h-96 w-full rounded-xl' />
+            ) : (
+              <>
+                <Tabs
+                  value={tab}
+                  onValueChange={(value) =>
+                    setTab(value as 'pending' | 'restricted')
+                  }
+                >
+                  <TabsList className='grid w-full max-w-xs grid-cols-2'>
+                    <TabsTrigger value='restricted'>
+                      {t('Account restricted')}
+                    </TabsTrigger>
+                    <TabsTrigger value='pending'>
+                      {t('Pending review')}
+                    </TabsTrigger>
+                  </TabsList>
+                  <TabsContent value='restricted' className='mt-4'>
+                    {blockForm('restricted')}
+                  </TabsContent>
+                  <TabsContent value='pending' className='mt-4'>
+                    {blockForm('pending')}
+                  </TabsContent>
+                </Tabs>
 
-              <div className='bg-card flex flex-col gap-3 rounded-xl border p-4 shadow-sm sm:p-5'>
-                <div className='flex items-center justify-between'>
-                  <span className='text-sm font-semibold'>
-                    {t('Contacts shown in the dialog')}
-                  </span>
-                  <Button
-                    size='sm'
-                    variant='outline'
-                    disabled={(config?.contacts.length ?? 0) >= 4}
-                    onClick={addContact}
-                  >
-                    <Plus className='mr-1 size-3.5' />
-                    {t('Add')}
-                  </Button>
-                </div>
-                <div className='flex flex-col gap-2'>
-                  {(config?.contacts ?? []).map((contact, index) => (
-                    <div
-                      key={`${contact.name}-${contact.avatar}-${contact.role}`}
-                      className='flex flex-wrap items-center gap-2'
+                <div className='bg-card flex flex-col gap-3 rounded-xl border p-4 shadow-sm sm:p-5'>
+                  <div className='flex items-center justify-between'>
+                    <span className='text-sm font-semibold'>
+                      {t('Contacts shown in the dialog')}
+                    </span>
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      disabled={contacts.length >= 4}
+                      onClick={addContact}
                     >
-                      {contact.avatar ? (
-                        <img
-                          src={contact.avatar}
-                          alt={contact.name}
-                          className='size-9 rounded-full border object-cover'
-                        />
-                      ) : (
-                        <span className='bg-muted flex size-9 items-center justify-center rounded-full text-xs'>
-                          ?
-                        </span>
-                      )}
-                      <Input
-                        value={contact.name}
-                        onChange={(event) =>
-                          patchContact(index, { name: event.target.value })
-                        }
-                        placeholder={t('Name')}
-                        className='h-8 w-28 text-xs'
-                      />
-                      <Input
-                        value={contact.role}
-                        onChange={(event) =>
-                          patchContact(index, { role: event.target.value })
-                        }
-                        placeholder={t('Role')}
-                        className='h-8 w-24 text-xs'
-                      />
-                      <Input
-                        value={contact.avatar}
-                        onChange={(event) =>
-                          patchContact(index, { avatar: event.target.value })
-                        }
-                        placeholder='/api/contact-avatar/iz.jpg'
-                        className='h-8 flex-1 text-xs'
-                      />
-                      <Button
-                        size='sm'
-                        variant='ghost'
-                        onClick={() => removeContact(index)}
+                      <Plus className='mr-1 size-3.5' />
+                      {t('Add')}
+                    </Button>
+                  </div>
+                  <div className='flex flex-col gap-2'>
+                    {contacts.map((contact, index) => (
+                      <div
+                        key={`${contact.name}-${contact.avatar}-${contact.role}-${index}`}
+                        className='flex flex-wrap items-center gap-2'
                       >
-                        <Trash2 className='size-3.5' />
-                      </Button>
-                    </div>
-                  ))}
+                        <button
+                          type='button'
+                          onClick={() => setTargetIndex(index)}
+                          title={t('Use this contact for the next avatar upload')}
+                          aria-label={t('Use this contact for the next avatar upload')}
+                          className={
+                            index === safeTargetIndex
+                              ? 'ring-primary/50 shrink-0 rounded-full ring-2'
+                              : 'shrink-0 rounded-full'
+                          }
+                        >
+                          {contact.avatar ? (
+                            <img
+                              src={contact.avatar}
+                              alt={contact.name}
+                              className='size-9 rounded-full border object-cover'
+                            />
+                          ) : (
+                            <span className='bg-muted flex size-9 items-center justify-center rounded-full text-xs'>
+                              {(contact.name || '?').slice(0, 1)}
+                            </span>
+                          )}
+                        </button>
+                        <Input
+                          value={contact.name}
+                          onChange={(event) =>
+                            patchContact(index, { name: event.target.value })
+                          }
+                          placeholder={t('Name')}
+                          className='h-8 w-28 text-xs'
+                        />
+                        <Input
+                          value={contact.role}
+                          onChange={(event) =>
+                            patchContact(index, { role: event.target.value })
+                          }
+                          placeholder={t('Role')}
+                          className='h-8 w-24 text-xs'
+                        />
+                        <Input
+                          value={contact.avatar}
+                          onChange={(event) =>
+                            patchContact(index, { avatar: event.target.value })
+                          }
+                          placeholder='/api/contact-avatar/iz.jpg'
+                          className='h-8 min-w-0 flex-1 text-xs'
+                        />
+                        <Button
+                          size='sm'
+                          variant='ghost'
+                          onClick={() => removeContact(index)}
+                        >
+                          <Trash2 className='size-3.5' />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                  <p className='text-muted-foreground text-xs'>
+                    {t(
+                      'Avatar can be a URL, or upload the image on the right and pick the contact it belongs to.'
+                    )}
+                  </p>
                 </div>
-                <p className='text-muted-foreground text-xs'>
-                  {t(
-                    'Avatar can be a URL, or upload the image to the server data volume and use /api/contact-avatar/<file>.'
-                  )}
-                </p>
-              </div>
-            </>
-          )}
+              </>
+            )}
+          </div>
+
+          <div className='flex flex-col gap-5'>
+            {!isLoading && config && (
+              <>
+                <NoticePreview
+                  block={config[tab] ?? emptyBlock()}
+                  contacts={contacts}
+                  selectedIndex={safeTargetIndex}
+                  onSelectContact={setTargetIndex}
+                />
+                <ContactAvatarUploader
+                  contacts={contacts}
+                  targetIndex={safeTargetIndex}
+                  onTargetChange={setTargetIndex}
+                  onUploaded={(index, url) => patchContact(index, { avatar: url })}
+                />
+              </>
+            )}
+          </div>
         </div>
       </SectionPageLayout.Content>
     </SectionPageLayout>

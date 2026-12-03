@@ -52,3 +52,22 @@ export async function saveNoticeConfig(
   const res = await api.put('/api/option/notice-config', config)
   return res.data
 }
+
+/**
+ * Upload one contact avatar and get back its public URL.
+ * `slot` keeps the file name recognisable, `old` lets the server drop the previous file.
+ */
+export async function uploadContactAvatar(
+  file: File,
+  slot: string,
+  old?: string
+): Promise<{ success: boolean; message?: string; data?: { url: string } }> {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('slot', slot)
+  if (old) {
+    form.append('old', old)
+  }
+  const res = await api.post('/api/option/notice-config/avatar', form)
+  return res.data
+}
